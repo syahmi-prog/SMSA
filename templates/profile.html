@@ -1,0 +1,91 @@
+<!-- profile.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMSA Profile</title>
+    <style>
+        :root { --bg: #eef4ff; --surface: rgba(255, 255, 255, 0.78); --card: rgba(255, 255, 255, 0.92); --text: #172033; --muted: #748097; --primary: #5271ff; --green: #49d6b5; --red: #ff4d6d; --shadow: 0 20px 55px rgba(56, 86, 180, 0.15); }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); background: radial-gradient(circle at top left, rgba(82, 113, 255, 0.28), transparent 34%), radial-gradient(circle at bottom right, rgba(76, 201, 240, 0.35), transparent 38%), var(--bg); display: flex; justify-content: center; }
+        .app-shell { width: min(100%, 760px); min-height: 100vh; padding: 22px; }
+        .app-panel { min-height: calc(100vh - 44px); border-radius: 38px; background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: var(--shadow); backdrop-filter: blur(20px); overflow: hidden; position: relative; }
+        .profile-hero { padding: 30px 26px 26px; background: linear-gradient(135deg, rgba(82, 113, 255, 0.24), rgba(73, 214, 181, 0.18)), rgba(255, 255, 255, 0.7); }
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .back-link, .logout-link { text-decoration: none; color: #2d3956; font-weight: 900; background: rgba(255, 255, 255, 0.72); padding: 10px 14px; border-radius: 999px; }
+        .profile-main { display: flex; gap: 18px; align-items: center; }
+        .avatar { width: 98px; height: 98px; border-radius: 32px; background: linear-gradient(135deg, var(--primary), var(--green)); display: grid; place-items: center; color: white; font-size: 42px; font-weight: 950; box-shadow: 0 18px 35px rgba(82, 113, 255, 0.28); }
+        h1 { margin: 0 0 7px; font-size: 32px; letter-spacing: -1px; }
+        .role { color: var(--muted); font-weight: 800; line-height: 1.4; }
+        .content { padding: 18px 18px 106px; }
+        .card { background: var(--card); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.8); padding: 20px; margin-bottom: 16px; box-shadow: 0 14px 35px rgba(43, 62, 120, 0.08); }
+        .section-title { font-size: 13px; color: var(--muted); font-weight: 950; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat { background: #f5f7fb; border-radius: 22px; padding: 16px; text-align: center; }
+        .stat strong { display: block; font-size: 22px; margin-bottom: 4px; }
+        .stat span { font-size: 12px; color: var(--muted); font-weight: 800; }
+        .device-toggle { width: 100%; border: 0; border-radius: 20px; padding: 16px; background: #f5f7fb; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 16px; font-weight: 950; color: var(--text); }
+        .device-list { display: none; margin-top: 12px; gap: 10px; }
+        .device-list.open { display: grid; }
+        .device { padding: 15px; border-radius: 20px; background: white; display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 0 0 1px rgba(116, 128, 151, 0.12); }
+        .device-name { font-weight: 950; }
+        .device-meta { color: var(--muted); font-size: 13px; font-weight: 800; margin-top: 3px; }
+        .connect-btn { border: 0; border-radius: 999px; padding: 10px 14px; background: rgba(82, 113, 255, 0.12); color: var(--primary); font-weight: 950; cursor: pointer; }
+        .connect-btn.connected { background: rgba(73, 214, 181, 0.18); color: #159c7f; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(116, 128, 151, 0.13); }
+        .setting-row:last-child { border-bottom: 0; }
+        .setting-title { font-weight: 950; }
+        .setting-sub { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 700; }
+        .switch { width: 54px; height: 32px; border-radius: 999px; background: var(--green); position: relative; flex: 0 0 auto; }
+        .switch::after { content: ""; position: absolute; width: 26px; height: 26px; background: white; border-radius: 50%; right: 3px; top: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16); }
+        
+        /* UPDATED NAV CSS TO 2 COLUMNS */
+        .bottom-nav { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(calc(100% - 36px), 520px); padding: 10px; border-radius: 28px; background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 18px 45px rgba(43, 62, 120, 0.16); display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; backdrop-filter: blur(18px); }
+        .nav-item { border-radius: 20px; padding: 11px 8px; text-align: center; text-decoration: none; color: var(--muted); font-weight: 900; font-size: 12px; }
+        .nav-item span { display: block; font-size: 19px; margin-bottom: 3px; }
+        .nav-item.active { color: #5271ff; background: rgba(82, 113, 255, 0.12); }
+        
+        @media (max-width: 540px) { .app-shell { padding: 0; } .app-panel { border-radius: 0; min-height: 100vh; } .profile-main { align-items: flex-start; } .avatar { width: 82px; height: 82px; border-radius: 27px; } .stats { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <section class="app-panel">
+            <section class="profile-hero">
+                <div class="top-row"><a href="/home" class="back-link">← Home</a><a href="/logout" class="logout-link">Logout</a></div>
+                <div class="profile-main"><div class="avatar">G</div><div><h1>Guardian Profile</h1><div class="role">Primary caregiver for SMSA monitored user</div></div></div>
+            </section>
+            <section class="content">
+                <article class="card">
+                    <div class="section-title">Today Overview</div>
+                    <div class="stats"><div class="stat"><strong>4h 37min</strong><span>Device Uptime</span></div><div class="stat"><strong>3</strong><span>Alerts Today</span></div><div class="stat"><strong>1</strong><span>Connected Device</span></div></div>
+                </article>
+                <article class="card">
+                    <div class="section-title">Device Connection</div>
+                    <button class="device-toggle" id="deviceToggle"><span>Select device to connect</span><span id="chevron">⌄</span></button>
+                    <div class="device-list" id="deviceList">
+                        <div class="device"><div><div class="device-name">SMSA-201</div><div class="device-meta">Wearable sensor node • Strong signal</div></div><button class="connect-btn connected" data-device="SMSA-201">Connected</button></div>
+                        <div class="device"><div><div class="device-name">SMSA-202</div><div class="device-meta">Output node • Available</div></div><button class="connect-btn" data-device="SMSA-202">Connect</button></div>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="section-title">Preferences</div>
+                    <div class="setting-row"><div><div class="setting-title">Stress Alert Notification</div><div class="setting-sub">Notify guardian when stressed state is detected</div></div><div class="switch"></div></div>
+                    <div class="setting-row"><div><div class="setting-title">Emergency Contact</div><div class="setting-sub">Parent / Guardian 1</div></div><strong>Edit</strong></div>
+                </article>
+            </section>
+            
+            <nav class="bottom-nav">
+                <a href="/home" class="nav-item"><span>⌂</span>Home</a>
+                <a href="/profile" class="nav-item active"><span>◉</span>Profile</a>
+            </nav>
+        </section>
+    </main>
+    <script>
+        const toggle = document.getElementById("deviceToggle"); const list = document.getElementById("deviceList"); const chevron = document.getElementById("chevron");
+        toggle.addEventListener("click", () => { list.classList.toggle("open"); chevron.textContent = list.classList.contains("open") ? "⌃" : "⌄"; });
+        document.querySelectorAll(".connect-btn").forEach(button => { button.addEventListener("click", () => { document.querySelectorAll(".connect-btn").forEach(btn => { btn.classList.remove("connected"); btn.textContent = "Connect"; }); button.classList.add("connected"); button.textContent = "Connected"; toggle.querySelector("span").textContent = `Connected to ${button.dataset.device}`; }); });
+    </script>
+</body>
+</html>

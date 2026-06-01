@@ -1,0 +1,872 @@
+<!-- home.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMSA Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #eef4ff;
+            --surface: rgba(255, 255, 255, 0.78);
+            --card: rgba(255, 255, 255, 0.92);
+            --text: #172033;
+            --muted: #748097;
+            --line: rgba(112, 128, 160, 0.18);
+            --shadow: 0 20px 55px rgba(56, 86, 180, 0.15);
+            --radius-xl: 30px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(82, 113, 255, 0.28), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(76, 201, 240, 0.35), transparent 38%),
+                var(--bg);
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-shell {
+            width: min(100%, 1180px);
+            min-height: 100vh;
+            padding: 22px;
+        }
+
+        .app-panel {
+            min-height: calc(100vh - 44px);
+            border-radius: 38px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 26px 28px 10px;
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            line-height: 1;
+            margin: 0;
+            letter-spacing: -1.2px;
+        }
+
+        .live-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            font-weight: 800;
+            color: #2d3956;
+            white-space: nowrap;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #49d6b5;
+            box-shadow: 0 0 0 7px rgba(73, 214, 181, 0.16);
+        }
+
+        .content {
+            padding: 18px 28px 104px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: 0 14px 35px rgba(43, 62, 120, 0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-card {
+            min-height: 250px;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        .span-8 {
+            grid-column: span 8;
+        }
+
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .unit {
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .circle-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4px 0 12px;
+        }
+
+        .ring {
+            --percent: 0;
+            --ring-color: #4aa3ff;
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            background: conic-gradient(var(--ring-color) calc(var(--percent) * 1%), #e9edf3 0);
+            display: grid;
+            place-items: center;
+            position: relative;
+            transition: background 0.35s ease;
+        }
+
+        .ring::after {
+            content: "";
+            position: absolute;
+            width: 106px;
+            height: 106px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .ring-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .ring-number {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+        }
+
+        .ring-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .state-card {
+            display: flex;
+            min-height: 250px;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                linear-gradient(135deg, rgba(82, 113, 255, 0.16), rgba(73, 214, 181, 0.18)),
+                var(--card);
+        }
+
+        .state-visual {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .state-orb {
+            width: 92px;
+            height: 92px;
+            flex: 0 0 92px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--state-color, #49d6b5), rgba(255, 255, 255, 0.45));
+            box-shadow: 0 18px 34px rgba(82, 113, 255, 0.18);
+        }
+
+        .state-orb-inner {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .state-name {
+            font-size: 34px;
+            font-weight: 950;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .state-message {
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .chart-box {
+            height: 142px;
+            margin-top: 8px;
+        }
+
+        .bpm-wide-chart {
+            height: 180px;
+        }
+
+        .range-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 14px;
+            padding: 6px;
+            background: #f3f6fb;
+            border-radius: 999px;
+        }
+
+        .range-btn {
+            border: 0;
+            padding: 9px 14px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-weight: 900;
+            background: transparent;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .range-btn.active {
+            color: #172033;
+            background: white;
+            box-shadow: 0 8px 18px rgba(43, 62, 120, 0.08);
+        }
+
+        .mini-info {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            width: min(calc(100% - 36px), 520px);
+            padding: 10px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 18px 45px rgba(43, 62, 120, 0.16);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            backdrop-filter: blur(18px);
+        }
+
+        .nav-item {
+            border-radius: 20px;
+            padding: 11px 8px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 900;
+            font-size: 12px;
+        }
+
+        .nav-item span {
+            display: block;
+            font-size: 19px;
+            margin-bottom: 3px;
+        }
+
+        .nav-item.active {
+            color: #5271ff;
+            background: rgba(82, 113, 255, 0.12);
+        }
+
+        @media (max-width: 900px) {
+            .span-4,
+            .span-8 {
+                grid-column: span 12;
+            }
+
+            .metric-card,
+            .state-card {
+                min-height: auto;
+            }
+
+            .bpm-wide-chart {
+                height: 160px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .app-shell {
+                padding: 0;
+            }
+
+            .app-panel {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .topbar {
+                padding: 24px 18px 8px;
+            }
+
+            .content {
+                padding: 14px 14px 104px;
+            }
+
+            .live-pill {
+                font-size: 12px;
+                padding: 9px 11px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .state-visual {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app-shell">
+        <section class="app-panel">
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">Guardian Dashboard</div>
+                    <h1>SMSA Care</h1>
+                </div>
+
+                <div class="live-pill">
+                    <span class="pulse-dot"></span>
+                    <span id="lastUpdated">Live</span>
+                </div>
+            </header>
+
+            <section class="content">
+                <div class="dashboard-grid">
+
+                    <!-- USER STATE FIRST -->
+                    <article class="card state-card span-4">
+                        <div class="card-header">
+                            <div>
+                                <div class="label">User State</div>
+                                <div class="state-name" id="stateValue">Waiting</div>
+                            </div>
+                        </div>
+
+                        <div class="state-visual">
+                            <div class="state-orb" id="stateOrb">
+                                <div class="state-orb-inner" id="stateIcon">🙂</div>
+                            </div>
+
+                            <div>
+                                <div class="state-message" id="stateMessage">
+                                    Waiting for live sensor data from the wearable ESP32 node.
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- WIDER BPM GRAPH -->
+                    <article class="card metric-card span-8">
+                        <div class="card-header">
+                            <div>
+                                <div class="label">BPM Graph</div>
+                                <div>
+                                    <span class="value" id="bpmGraphValue">--</span>
+                                    <span class="unit">bpm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="circle-wrap">
+                            <div class="ring" id="bpmGraphRing">
+                                <div class="ring-content">
+                                    <div class="ring-number" id="bpmGraphRingText">--</div>
+                                    <div class="ring-label">Heart Rate</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-box bpm-wide-chart">
+                            <canvas id="bpmChart"></canvas>
+                        </div>
+
+                        <div class="range-tabs" data-chart="bpm">
+                            <button class="range-btn active" data-range="minutes">Minutes</button>
+                            <button class="range-btn" data-range="hours">Hours</button>
+                            <button class="range-btn" data-range="days">Days</button>
+                        </div>
+
+                        <div class="mini-info">
+                            <span>Normal: 60-100</span>
+                            <span id="bpmStatus">Waiting</span>
+                        </div>
+                    </article>
+
+                    <!-- SOUND DB -->
+                    <article class="card metric-card span-4">
+                        <div class="card-header">
+                            <div>
+                                <div class="label">Sound dB</div>
+                                <div>
+                                    <span class="value" id="soundValue">--</span>
+                                    <span class="unit">dB</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="circle-wrap">
+                            <div class="ring" id="soundRing">
+                                <div class="ring-content">
+                                    <div class="ring-number" id="soundRingText">--</div>
+                                    <div class="ring-label">Noise</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <canvas id="soundChart"></canvas>
+                        </div>
+
+                        <div class="range-tabs" data-chart="sound">
+                            <button class="range-btn active" data-range="minutes">Minutes</button>
+                            <button class="range-btn" data-range="hours">Hours</button>
+                            <button class="range-btn" data-range="days">Days</button>
+                        </div>
+                    </article>
+
+                    <!-- TEMPERATURE -->
+                    <article class="card metric-card span-4">
+                        <div class="card-header">
+                            <div>
+                                <div class="label">Temperature</div>
+                                <div>
+                                    <span class="value" id="tempValue">--</span>
+                                    <span class="unit">°C</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="circle-wrap">
+                            <div class="ring" id="tempRing">
+                                <div class="ring-content">
+                                    <div class="ring-number" id="tempRingText">--</div>
+                                    <div class="ring-label">Room Temp</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+
+                        <div class="range-tabs" data-chart="temp">
+                            <button class="range-btn active" data-range="minutes">Minutes</button>
+                            <button class="range-btn" data-range="hours">Hours</button>
+                            <button class="range-btn" data-range="days">Days</button>
+                        </div>
+                    </article>
+
+                    <!-- HUMIDITY -->
+                    <article class="card metric-card span-4">
+                        <div class="card-header">
+                            <div>
+                                <div class="label">Humidity</div>
+                                <div>
+                                    <span class="value" id="humValue">--</span>
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="circle-wrap">
+                            <div class="ring" id="humRing">
+                                <div class="ring-content">
+                                    <div class="ring-number" id="humRingText">--</div>
+                                    <div class="ring-label">Air</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <canvas id="humChart"></canvas>
+                        </div>
+
+                        <div class="range-tabs" data-chart="hum">
+                            <button class="range-btn active" data-range="minutes">Minutes</button>
+                            <button class="range-btn" data-range="hours">Hours</button>
+                            <button class="range-btn" data-range="days">Days</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <nav class="bottom-nav">
+                <a href="/home" class="nav-item active"><span>⌂</span>Home</a>
+                <a href="/profile" class="nav-item"><span>◉</span>Profile</a>
+            </nav>
+        </section>
+    </main>
+
+    <script>
+        const chartRanges = {
+            bpm: "minutes",
+            sound: "minutes",
+            temp: "minutes",
+            hum: "minutes"
+        };
+
+        function clamp(value, min, max) {
+            return Math.min(Math.max(value, min), max);
+        }
+
+        function percentage(value, min, max) {
+            return clamp(((value - min) / (max - min)) * 100, 0, 100);
+        }
+
+        function tempColor(temp) {
+            if (temp <= 18) return "#42a5f5";
+            if (temp <= 27) return "#49d6b5";
+            if (temp <= 32) return "#ffb020";
+            return "#ff4d6d";
+        }
+
+        function humidityColor(hum) {
+            if (hum < 35) return "#ffb020";
+            if (hum <= 65) return "#49d6b5";
+            if (hum <= 80) return "#4aa3ff";
+            return "#5271ff";
+        }
+
+        function soundColor(db) {
+            if (db < 50) return "#49d6b5";
+            if (db < 70) return "#ffb020";
+            return "#ff4d6d";
+        }
+
+        function bpmColor(bpm) {
+            if (bpm <= 0) return "#9aa4b2";
+            if (bpm < 60) return "#4aa3ff";
+            if (bpm <= 100) return "#49d6b5";
+            if (bpm <= 120) return "#ffb020";
+            return "#ff4d6d";
+        }
+
+        function setRing(id, textId, value, min, max, color, suffix = "") {
+            const ring = document.getElementById(id);
+            const text = document.getElementById(textId);
+
+            ring.style.setProperty("--percent", percentage(value, min, max));
+            ring.style.setProperty("--ring-color", color);
+            text.textContent = `${Math.round(value)}${suffix}`;
+        }
+
+        function stateStyle(state) {
+            const normalized = String(state || "").toLowerCase();
+
+            if (normalized.includes("stress")) {
+                return {
+                    color: "#ff4d6d",
+                    icon: "🚨",
+                    message: "Stress detected. Guardian should monitor the user and check the environment."
+                };
+            }
+
+            if (normalized.includes("anxious")) {
+                return {
+                    color: "#ffb020",
+                    icon: "⚠️",
+                    message: "Anxious state detected. Consider reducing noise and providing calming support."
+                };
+            }
+
+            if (normalized.includes("exercise") || normalized.includes("active")) {
+                return {
+                    color: "#4aa3ff",
+                    icon: "🏃",
+                    message: "Movement detected. Heart rate may be higher because of physical activity."
+                };
+            }
+
+            if (normalized.includes("lead")) {
+                return {
+                    color: "#9aa4b2",
+                    icon: "🔌",
+                    message: "Sensor leads may be disconnected. Please check the wearable sensor node."
+                };
+            }
+
+            return {
+                color: "#49d6b5",
+                icon: "🙂",
+                message: "User appears relaxed. Continue normal monitoring."
+            };
+        }
+
+        function makeChart(canvasId, color) {
+            const ctx = document.getElementById(canvasId).getContext("2d");
+
+            return new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            data: [],
+                            borderColor: color,
+                            backgroundColor: color + "26",
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(23, 32, 51, 0.92)",
+                            padding: 12,
+                            cornerRadius: 12
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: "#748097",
+                                maxTicksLimit: 4
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: "rgba(116, 128, 151, 0.14)"
+                            },
+                            ticks: {
+                                color: "#748097",
+                                maxTicksLimit: 4
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const bpmChart = makeChart("bpmChart", "#ff4d6d");
+        const soundChart = makeChart("soundChart", "#ff4d6d");
+        const tempChart = makeChart("tempChart", "#ffb020");
+        const humChart = makeChart("humChart", "#5271ff");
+
+        function formatLabel(timestamp, range) {
+            const date = new Date(timestamp);
+
+            if (range === "days") {
+                return date.toLocaleDateString([], {
+                    weekday: "short"
+                });
+            }
+
+            if (range === "hours") {
+                return date.toLocaleTimeString([], {
+                    hour: "2-digit"
+                });
+            }
+
+            return date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        async function loadChart(chartName) {
+            const range = chartRanges[chartName];
+            const response = await fetch(`/api/history?range=${range}`);
+            const data = await response.json();
+
+            let chart;
+            let field;
+
+            if (chartName === "bpm") {
+                chart = bpmChart;
+                field = "bpm";
+            } else if (chartName === "sound") {
+                chart = soundChart;
+                field = "soundDb";
+            } else if (chartName === "temp") {
+                chart = tempChart;
+                field = "temperature";
+            } else {
+                chart = humChart;
+                field = "humidity";
+            }
+
+            chart.data.labels = data.map(item => formatLabel(item.timestamp, range));
+            chart.data.datasets[0].data = data.map(item => item[field]);
+            chart.update();
+        }
+
+        async function loadAllCharts() {
+            await Promise.all([
+                loadChart("bpm"),
+                loadChart("sound"),
+                loadChart("temp"),
+                loadChart("hum")
+            ]);
+        }
+
+        async function loadLatestData() {
+            try {
+                const response = await fetch("/api/latest_data");
+                const data = await response.json();
+
+                const bpm = Number(data.bpm || 0);
+                const temp = Number(data.temperature || 0);
+                const hum = Number(data.humidity || 0);
+                const soundDb = Number(data.soundDb || 0);
+                const state = data.state || "Waiting";
+
+                document.getElementById("bpmGraphValue").textContent = bpm;
+                document.getElementById("tempValue").textContent = temp.toFixed(1);
+                document.getElementById("humValue").textContent = hum.toFixed(1);
+                document.getElementById("soundValue").textContent = soundDb;
+                document.getElementById("stateValue").textContent = state;
+
+                setRing("bpmGraphRing", "bpmGraphRingText", bpm, 40, 150, bpmColor(bpm));
+                setRing("tempRing", "tempRingText", temp, 15, 40, tempColor(temp), "°");
+                setRing("humRing", "humRingText", hum, 0, 100, humidityColor(hum), "%");
+                setRing("soundRing", "soundRingText", soundDb, 30, 110, soundColor(soundDb));
+
+                let bpmStatus = "Normal";
+
+                if (bpm <= 0) {
+                    bpmStatus = "No signal";
+                } else if (bpm < 60) {
+                    bpmStatus = "Low";
+                } else if (bpm > 120) {
+                    bpmStatus = "High";
+                } else if (bpm > 100) {
+                    bpmStatus = "Elevated";
+                }
+
+                document.getElementById("bpmStatus").textContent = bpmStatus;
+
+                const style = stateStyle(state);
+
+                document.getElementById("stateOrb").style.setProperty("--state-color", style.color);
+                document.getElementById("stateIcon").textContent = style.icon;
+                document.getElementById("stateMessage").textContent = style.message;
+
+                const updatedDate = data.updatedAt ? new Date(data.updatedAt) : new Date();
+
+                document.getElementById("lastUpdated").textContent = updatedDate.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            } catch (error) {
+                console.error("Failed to load latest data:", error);
+            }
+        }
+
+        document.querySelectorAll(".range-tabs").forEach(group => {
+            group.addEventListener("click", async event => {
+                const button = event.target.closest(".range-btn");
+
+                if (!button) return;
+
+                const chartName = group.dataset.chart;
+                const range = button.dataset.range;
+
+                chartRanges[chartName] = range;
+
+                group.querySelectorAll(".range-btn").forEach(btn => {
+                    btn.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+                await loadChart(chartName);
+            });
+        });
+
+        loadLatestData();
+        loadAllCharts();
+
+        setInterval(loadLatestData, 2000);
+        setInterval(loadAllCharts, 5000);
+    </script>
+</body>
+</html>
