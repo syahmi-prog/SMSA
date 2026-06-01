@@ -1,4 +1,4 @@
-#app.py
+import os
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 from datetime import datetime, timedelta
 import random
@@ -67,7 +67,6 @@ def receive_telemetry():
 
 @app.route("/api/latest_data", methods=["GET"])
 def get_latest_data():
-    # Demo mode removed. Will only send real ESP32 data.
     return jsonify(latest_telemetry)
 
 @app.route("/api/history", methods=["GET"])
@@ -83,11 +82,6 @@ def get_history():
     return jsonify(filtered)
 
 # --- DEMO DATA GENERATORS (Used only if ESP32 is off) ---
-def generate_demo_point():
-    bpm = random.randint(72, 135)
-    state = "Stressed" if bpm > 120 else random.choice(["Active", "Anxious"]) if bpm > 100 else "Relaxed"
-    return { "bpm": bpm, "temperature": round(random.uniform(24, 34), 1), "humidity": round(random.uniform(45, 86), 1), "soundPeak": 0, "soundDb": random.randint(38, 91), "state": state, "updatedAt": datetime.now().isoformat() }
-
 def generate_demo_history(selected_range):
     now = datetime.now()
     points = []
@@ -98,4 +92,6 @@ def generate_demo_history(selected_range):
     return points
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Uses Render's dynamically assigned PORT, or defaults to 10000 locally
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
